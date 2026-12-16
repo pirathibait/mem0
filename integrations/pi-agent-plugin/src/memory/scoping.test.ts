@@ -12,6 +12,7 @@ const { detectAppId } = await import("./scoping.ts");
 describe("detectAppId", () => {
   beforeEach(() => {
     mockExecFileSync.mockReset();
+    vi.unstubAllEnvs();
   });
 
   it("uses git root basename for a git repo", () => {
@@ -25,6 +26,31 @@ describe("detectAppId", () => {
     const sub = detectAppId("/home/user/projects/monorepo/packages/core");
     expect(root).toBe("monorepo");
     expect(sub).toBe("monorepo");
+  });
+
+  it("prefers MEM0_APP_ID over the git root", () => {
+    vi.stubEnv("MEM0_APP_ID", "pinned-app");
+    mockExecFileSync.mockReturnValue("/home/user/projects/my-app\n");
+    expect(detectAppId("/home/user/projects/my-app")).toBe("pinned-app");
+  });
+
+  it("uses MEM0_APP_ID outside a git repository", () => {
+    vi.stubEnv("MEM0_APP_ID", "pinned-app");
+    mockExecFileSync.mockImplementation(() => {
+      throw new Error("fatal: not a git repository");
+    });
+    expect(detectAppId("/home/user/scratch")).toBe("pinned-app");
+  });
+
+  it("preserves a non-empty MEM0_APP_ID verbatim", () => {
+    vi.stubEnv("MEM0_APP_ID", "  my-app  ");
+    expect(detectAppId("/home/user/other-repo")).toBe("  my-app  ");
+  });
+
+  it.each(["", "   ", "*"])('falls back to git root when MEM0_APP_ID is %j', (appId) => {
+    vi.stubEnv("MEM0_APP_ID", appId);
+    mockExecFileSync.mockReturnValue("/home/user/projects/my-app\n");
+    expect(detectAppId("/home/user/projects/my-app")).toBe("my-app");
   });
 
   it("falls back to basename when not in a git repo", () => {

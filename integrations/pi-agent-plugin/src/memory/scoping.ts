@@ -8,6 +8,11 @@ import {
 } from "../../../agent-plugin-core/typescript/src/scoping.ts";
 
 export function detectAppId(cwd: string): string {
+  const configuredAppId = process.env.MEM0_APP_ID;
+  if (configuredAppId && configuredAppId.trim() && configuredAppId.trim() !== "*") {
+    return configuredAppId;
+  }
+
   try {
     const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
       cwd,
