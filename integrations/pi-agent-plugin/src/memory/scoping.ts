@@ -9,7 +9,7 @@ import {
 
 export function detectAppId(cwd: string): string {
   const configuredAppId = process.env.MEM0_APP_ID;
-  if (configuredAppId && configuredAppId.trim() && configuredAppId.trim() !== "*") {
+  if (configuredAppId && configuredAppId.trim() && !/^\*+$/.test(configuredAppId.trim())) {
     return configuredAppId;
   }
 

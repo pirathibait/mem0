@@ -47,7 +47,7 @@ describe("detectAppId", () => {
     expect(detectAppId("/home/user/other-repo")).toBe("  my-app  ");
   });
 
-  it.each(["", "   ", "*"])('falls back to git root when MEM0_APP_ID is %j', (appId) => {
+  it.each(["", "   ", "*", " ** "])('falls back to git root when MEM0_APP_ID is %j', (appId) => {
     vi.stubEnv("MEM0_APP_ID", appId);
     mockExecFileSync.mockReturnValue("/home/user/projects/my-app\n");
     expect(detectAppId("/home/user/projects/my-app")).toBe("my-app");
